@@ -1,0 +1,21 @@
+ISRO LAUNCH
+Welcome to ISRO Launch!
+Your journey to witnessing India's space missions starts here.
+
+Hello {{ .Email }},
+
+Thank you for joining ISRO Launch!
+
+We're excited to help you stay updated about upcoming rocket launches from Sriharikota, registration announcements and important mission updates.
+
+Before getting started, please verify your email address by opening this link:
+
+VERIFY MY EMAIL:
+{{ .ConfirmationURL }}
+
+This verification link is unique to your account. If you didn't create an ISRO Launch account, you can safely ignore this email.
+
+---
+ISRO Launch
+Your gateway to witnessing India's space missions.
+Independent project. Not affiliated with ISRO.

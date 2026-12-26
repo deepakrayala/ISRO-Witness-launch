@@ -1,0 +1,32 @@
+{
+  "name": "LaunchAlert – ISRO Sriharikota Rocket Launch Tracker",
+  "short_name": "LaunchAlert",
+  "description": "Track upcoming ISRO rocket launches from SDSC SHAR, Sriharikota, and get alerts when Launch View Gallery registration opens.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#040712",
+  "theme_color": "#040712",
+  "categories": ["news", "utilities", "science"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
