@@ -1,169 +1,111 @@
 <!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="x-apple-disable-message-reformatting" />
   <meta name="color-scheme" content="dark" />
   <meta name="supported-color-schemes" content="dark" />
-  <title>Verify your email — ISRO Launch</title>
-  <!--[if mso]>
-  <noscript>
-    <xml>
-      <o:OfficeDocumentSettings>
-        <o:AllowPNG/>
-        <o:PixelsPerInch>96</o:PixelsPerInch>
-      </o:OfficeDocumentSettings>
-    </xml>
-  </noscript>
-  <![endif]-->
+  <title>Verify Your Email | ISRO Launch</title>
   <style>
     @media only screen and (max-width: 600px) {
       .email-container { width: 100% !important; max-width: 100% !important; }
-      .content-pad { padding: 28px 22px !important; }
-      .hero-title { font-size: 24px !important; line-height: 30px !important; }
-      .cta-button { display: block !important; width: 100% !important; box-sizing: border-box !important; }
+      .content-pad { padding: 28px 20px !important; }
+      .otp-code { font-size: 32px !important; letter-spacing: 8px !important; }
     }
   </style>
 </head>
-<body style="margin: 0; padding: 0; width: 100%; background-color: #040712; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f8fafc; -webkit-font-smoothing: antialiased;">
-  <!-- Preheader text (hidden in inbox preview) -->
+<body style="margin: 0; padding: 0; width: 100%; background-color: #040712; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f8fafc;">
   <div style="display: none; font-size: 1px; color: #040712; line-height: 1px; max-height: 0; max-width: 0; opacity: 0; overflow: hidden;">
-    Confirm your email address to activate your ISRO Launch account and track Sriharikota launches.
+    Your 6-digit ISRO Launch verification code is {{ .Token }}.
   </div>
 
-  <!-- Outer wrapper -->
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #040712;">
     <tr>
       <td align="center" style="padding: 36px 14px;">
-
-        <!-- Email Card Container -->
         <table role="presentation" class="email-container" width="560" cellpadding="0" cellspacing="0" border="0" style="width: 560px; max-width: 560px; background-color: #0b132b; border: 1px solid #1e3a5f; border-radius: 18px; overflow: hidden;">
-
-          <!-- Top Electric Accent Bar -->
+          <!-- Saffron / White Accent Bar -->
           <tr>
-            <td style="height: 4px; background: #06b6d4; background-image: linear-gradient(90deg, #2563eb 0%, #38bdf8 50%, #22d3ee 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+            <td style="height: 4px; background: #f97316; background-image: linear-gradient(90deg, #f97316 0%, #ffffff 55%, #22c55e 100%); font-size: 0; line-height: 0;">&nbsp;</td>
           </tr>
 
           <!-- Header -->
           <tr>
-            <td align="center" style="padding: 30px 28px 18px 28px; background-color: #070d1f; border-bottom: 1px solid #162447;">
-              <!-- Subtle Orbital Badge -->
+            <td align="center" style="padding: 30px 28px 20px 28px; background-color: #070d1f; border-bottom: 1px solid #162447;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td align="center" style="padding: 7px 18px; border-radius: 999px; background-color: #0f1a36; border: 1px solid #1e4b7a;">
-                    <span style="font-size: 13px; font-weight: 700; letter-spacing: 2.2px; color: #38bdf8; text-transform: uppercase;">
+                  <td align="center" style="padding: 7px 18px; border-radius: 999px; background-color: #0f1a36; border: 1px solid #f97316;">
+                    <span style="font-size: 13px; font-weight: 700; letter-spacing: 2.2px; color: #fb923c; text-transform: uppercase;">
                       &#128640;&nbsp;ISRO LAUNCH
                     </span>
                   </td>
                 </tr>
               </table>
 
-              <!-- Decorative Orbital Line -->
-              <table role="presentation" width="120" cellpadding="0" cellspacing="0" border="0" style="margin-top: 18px;">
-                <tr>
-                  <td style="height: 1px; background-color: #162447; font-size: 0; line-height: 0;">&nbsp;</td>
-                  <td align="center" width="14" style="font-size: 8px; line-height: 8px; color: #22d3ee;">&#9679;</td>
-                  <td style="height: 1px; background-color: #162447; font-size: 0; line-height: 0;">&nbsp;</td>
-                </tr>
-              </table>
-
-              <h1 class="hero-title" style="margin: 18px 0 8px 0; font-size: 27px; line-height: 34px; font-weight: 700; color: #ffffff; letter-spacing: -0.3px;">
-                Welcome to ISRO Launch!
+              <h1 style="margin: 20px 0 8px 0; font-size: 25px; line-height: 32px; font-weight: 700; color: #ffffff;">
+                Verify Your Email Address
               </h1>
-              <p style="margin: 0; font-size: 14px; line-height: 22px; color: #7dd3fc;">
-                Your journey to witnessing India&rsquo;s space missions starts here.
+              <p style="margin: 0; font-size: 14px; line-height: 22px; color: #fed7aa;">
+                Your gateway to witnessing India&rsquo;s space missions starts here.
               </p>
             </td>
           </tr>
 
-          <!-- Main Body -->
+          <!-- Body -->
           <tr>
             <td class="content-pad" style="padding: 34px 36px; background-color: #0b132b;">
               <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 24px; color: #e2e8f0;">
-                Hello <strong style="color: #ffffff; font-weight: 600;">{{ .Email }}</strong>,
+                Hello <strong style="color: #ffffff;">{{ .Email }}</strong>,
               </p>
 
-              <p style="margin: 0 0 14px 0; font-size: 15px; line-height: 24px; color: #cbd5e1;">
-                Thank you for joining <strong style="color: #ffffff;">ISRO Launch</strong>!
+              <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 24px; color: #cbd5e1;">
+                Thank you for joining <strong style="color: #ffffff;">ISRO Launch</strong>! Enter the 6-digit verification code below to activate your account and receive Sriharikota rocket launch and Launch View Gallery alerts.
               </p>
 
-              <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 24px; color: #cbd5e1;">
-                We&rsquo;re excited to help you stay updated about upcoming rocket launches from Sriharikota, registration announcements and important mission updates.
-              </p>
-
-              <p style="margin: 0 0 28px 0; font-size: 15px; line-height: 24px; color: #cbd5e1;">
-                Before getting started, please verify your email address.
-              </p>
-
-              <!-- Primary CTA Button (Bulletproof for Outlook + Gmail + Mobile) -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <!-- OTP Box -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 24px 0; background-color: #040712; border: 1.5px solid #f97316; border-radius: 14px;">
                 <tr>
-                  <td align="center" style="padding: 4px 0 26px 0;">
-                    <!--[if mso]>
-                    <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
-                      href="{{ .ConfirmationURL }}"
-                      style="height:48px;v-text-anchor:middle;width:240px;"
-                      arcsize="22%"
-                      strokecolor="#22d3ee"
-                      fillcolor="#2563eb">
-                      <w:anchorlock/>
-                      <center style="color:#ffffff;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;letter-spacing:1.2px;">
-                        VERIFY MY EMAIL
-                      </center>
-                    </v:roundrect>
-                    <![endif]-->
-                    <!--[if !mso]><!-- -->
-                    <a class="cta-button"
-                      href="{{ .ConfirmationURL }}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style="display: inline-block; padding: 14px 36px; font-size: 14px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #ffffff; text-decoration: none; background-color: #2563eb; background-image: linear-gradient(90deg, #2563eb 0%, #06b6d4 100%); border-radius: 10px; border: 1px solid #38bdf8;">
-                      VERIFY MY EMAIL
-                    </a>
-                    <!--<![endif]-->
+                  <td align="center" style="padding: 24px 16px;">
+                    <div style="font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #fb923c; margin-bottom: 10px;">
+                      6-Digit Verification Code
+                    </div>
+                    <div class="otp-code" style="font-family: 'Courier New', Courier, monospace; font-size: 38px; line-height: 44px; font-weight: 700; letter-spacing: 12px; color: #ffffff; padding-left: 12px;">
+                      {{ .Token }}
+                    </div>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 12px;">
+                      This code expires shortly (default: 60 minutes).
+                    </div>
                   </td>
                 </tr>
               </table>
 
-              <!-- Security Notice Box -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #070d1f; border: 1px solid #162447; border-radius: 10px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #1a120b; border: 1px solid #78350f; border-radius: 10px;">
                 <tr>
-                  <td style="padding: 16px 18px;">
-                    <p style="margin: 0; font-size: 13px; line-height: 20px; color: #94a3b8;">
-                      This verification link is unique to your account. If you didn&rsquo;t create an ISRO Launch account, you can safely ignore this email.
+                  <td style="padding: 15px 18px;">
+                    <p style="margin: 0; font-size: 13px; line-height: 20px; color: #fde68a;">
+                      <strong>Security Notice:</strong> Never share this verification code with anyone. If you did not create an ISRO Launch account, you can safely ignore this email.
                     </p>
                   </td>
                 </tr>
               </table>
-
-              <!-- Plain Link Fallback -->
-              <p style="margin: 22px 0 0 0; font-size: 12px; line-height: 18px; color: #64748b; word-break: break-all;">
-                Button not working? Copy and paste this link into your browser:<br />
-                <a href="{{ .ConfirmationURL }}" style="color: #38bdf8; text-decoration: underline;">{{ .ConfirmationURL }}</a>
-              </p>
             </td>
           </tr>
 
           <!-- Footer -->
           <tr>
             <td align="center" style="padding: 22px 28px; background-color: #070d1f; border-top: 1px solid #162447;">
-              <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600; color: #e2e8f0; letter-spacing: 0.4px;">
+              <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600; color: #ffffff;">
                 ISRO Launch
               </p>
               <p style="margin: 0 0 8px 0; font-size: 12px; line-height: 18px; color: #94a3b8;">
-                Your gateway to witnessing India&rsquo;s space missions.
+                Tracking India&rsquo;s space missions from Sriharikota.
               </p>
               <p style="margin: 0; font-size: 11px; line-height: 16px; color: #64748b;">
                 Independent project. Not affiliated with ISRO.
               </p>
             </td>
           </tr>
-
         </table>
-        <!-- /Email Card Container -->
-
       </td>
     </tr>
   </table>

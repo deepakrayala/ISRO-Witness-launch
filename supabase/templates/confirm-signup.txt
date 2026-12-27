@@ -1,19 +1,15 @@
-ISRO LAUNCH
-Welcome to ISRO Launch!
-Your journey to witnessing India's space missions starts here.
+ISRO LAUNCH — Email Verification Code
 
 Hello {{ .Email }},
 
-Thank you for joining ISRO Launch!
+Use this 6-digit verification code to confirm your email address in ISRO Launch:
 
-We're excited to help you stay updated about upcoming rocket launches from Sriharikota, registration announcements and important mission updates.
+{{ .Token }}
 
-Before getting started, please verify your email address by opening this link:
+This code expires shortly (default: 60 minutes).
 
-VERIFY MY EMAIL:
-{{ .ConfirmationURL }}
-
-This verification link is unique to your account. If you didn't create an ISRO Launch account, you can safely ignore this email.
+SECURITY NOTICE:
+Never share this verification code with anyone. If you did not create an ISRO Launch account, you can safely ignore this email.
 
 ---
 ISRO Launch

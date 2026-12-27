@@ -1,23 +1,59 @@
-import { useState, type FormEvent } from 'react';
-import { AlertCircle, CheckCircle2, LogOut, Rocket, ShieldCheck } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  LogOut,
+  RefreshCw,
+  Rocket,
+  ShieldCheck,
+} from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { OtpInput } from '../components/auth/OtpInput';
 import { GlassCard } from '../components/common/GlassCard';
 import { PageHeader } from '../components/common/PageHeader';
 import { useAuth } from '../contexts/AuthContext';
 
 type AuthMode = 'login' | 'signup' | 'reset';
+type ResetStep = 'email' | 'otp' | 'new_password';
+
+const RESEND_COOLDOWN_SECONDS = 60;
 
 export function AuthPage() {
-  const { user, isConfigured, signIn, signUp, signOut, resetPassword } = useAuth();
+  const {
+    user,
+    isConfigured,
+    signIn,
+    signUp,
+    signOut,
+    resetPassword,
+    verifyResetOtp,
+    updatePassword,
+  } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<AuthMode>('login');
+  const [resetStep, setResetStep] = useState<ResetStep>('email');
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [otp, setOtp] = useState('');
+  const [cooldown, setCooldown] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; text: string } | null>(
     null
   );
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldown]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -32,25 +68,84 @@ export function AuthPage() {
         } else {
           setFeedback({ tone: 'error', text: res.message ?? 'Unable to sign in.' });
         }
-      } else if (mode === 'signup') {
-        const res = await signUp(email.trim(), password);
-        if (res.ok) {
-          setFeedback({
-            tone: 'success',
-            text: res.message ?? 'Account created successfully.',
-          });
-        } else {
-          setFeedback({ tone: 'error', text: res.message ?? 'Unable to sign up.' });
+        return;
+      }
+
+      if (mode === 'signup') {
+        if (!fullName.trim()) {
+          setFeedback({ tone: 'error', text: 'Please enter your full name.' });
+          return;
         }
-      } else {
+        if (password.length < 8) {
+          setFeedback({ tone: 'error', text: 'Password must be at least 8 characters long.' });
+          return;
+        }
+        if (password !== confirmPassword) {
+          setFeedback({ tone: 'error', text: 'Passwords do not match.' });
+          return;
+        }
+        const res = await signUp(email.trim(), password, fullName.trim());
+        if (res.ok) {
+          navigate(`/auth/verify?email=${encodeURIComponent(email.trim())}`);
+        } else {
+          const msg = res.message ?? 'Unable to sign up.';
+          const friendly = msg.toLowerCase().includes('already registered')
+            ? 'An account with this email already exists. Please sign in instead.'
+            : msg;
+          setFeedback({ tone: 'error', text: friendly });
+        }
+        return;
+      }
+
+      // Password Reset (OTP-only 3-step flow)
+      if (resetStep === 'email') {
         const res = await resetPassword(email.trim());
         if (res.ok) {
+          setResetStep('otp');
+          setOtp('');
+          setCooldown(RESEND_COOLDOWN_SECONDS);
           setFeedback({
             tone: 'success',
-            text: res.message ?? 'Password reset email sent.',
+            text: 'A 6-digit password reset code has been sent to your email.',
           });
         } else {
-          setFeedback({ tone: 'error', text: res.message ?? 'Unable to send reset email.' });
+          setFeedback({ tone: 'error', text: res.message ?? 'Unable to send reset code.' });
+        }
+      } else if (resetStep === 'otp') {
+        if (otp.length !== 6) {
+          setFeedback({ tone: 'error', text: 'Please enter all 6 digits of your reset code.' });
+          return;
+        }
+        const res = await verifyResetOtp(email.trim(), otp);
+        if (res.ok) {
+          setResetStep('new_password');
+          setPassword('');
+          setConfirmPassword('');
+          setFeedback({
+            tone: 'success',
+            text: 'Code verified! Please set your new password.',
+          });
+        } else {
+          setFeedback({
+            tone: 'error',
+            text: res.message ?? 'Invalid or expired reset code.',
+          });
+        }
+      } else {
+        if (password.length < 6) {
+          setFeedback({ tone: 'error', text: 'Password must be at least 6 characters.' });
+          return;
+        }
+        if (password !== confirmPassword) {
+          setFeedback({ tone: 'error', text: 'Passwords do not match.' });
+          return;
+        }
+        const res = await updatePassword(password);
+        if (res.ok) {
+          setFeedback({ tone: 'success', text: 'Password updated! Redirecting...' });
+          window.setTimeout(() => navigate('/', { replace: true }), 1200);
+        } else {
+          setFeedback({ tone: 'error', text: res.message ?? 'Unable to update password.' });
         }
       }
     } finally {
@@ -58,7 +153,25 @@ export function AuthPage() {
     }
   };
 
-  if (user) {
+  const handleResendResetOtp = async () => {
+    if (cooldown > 0 || !email.trim()) return;
+    setFeedback(null);
+    setSubmitting(true);
+    try {
+      const res = await resetPassword(email.trim());
+      if (res.ok) {
+        setOtp('');
+        setCooldown(RESEND_COOLDOWN_SECONDS);
+        setFeedback({ tone: 'success', text: 'A new 6-digit reset code has been sent.' });
+      } else {
+        setFeedback({ tone: 'error', text: res.message ?? 'Unable to resend reset code.' });
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (user && !(mode === 'reset' && resetStep === 'new_password')) {
     return (
       <div className="animate-fade-in space-y-6">
         <PageHeader eyebrow="Account" title="Signed In" />
@@ -109,7 +222,11 @@ export function AuthPage() {
                 ? 'Sign in to ISRO Launch'
                 : mode === 'signup'
                   ? 'Create an Account'
-                  : 'Reset Password'}
+                  : resetStep === 'email'
+                    ? 'Reset Password'
+                    : resetStep === 'otp'
+                      ? 'Enter Reset Code'
+                      : 'Set New Password'}
             </h2>
             <p className="text-xs text-slate-400">
               {isConfigured ? 'Connected to Supabase Auth' : 'Supabase credentials pending setup'}
@@ -134,6 +251,8 @@ export function AuthPage() {
               type="button"
               onClick={() => {
                 setMode(tab);
+                setResetStep('email');
+                setOtp('');
                 setFeedback(null);
               }}
               className={`rounded-lg py-1.5 font-medium transition ${
@@ -148,39 +267,111 @@ export function AuthPage() {
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-          <div>
-            <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-slate-300">
-              Email Address
-            </label>
-            <input
-              id="auth-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-xl border border-slate-700 bg-space-950/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-orbit-cyan/60 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/20"
-            />
-          </div>
+          {mode === 'signup' && (
+            <div>
+              <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-slate-300">
+                Full Name
+              </label>
+              <input
+                id="auth-name"
+                type="text"
+                required
+                autoComplete="name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Enter your full name"
+                className="w-full rounded-xl border border-slate-700 bg-space-950/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-orbit-cyan/60 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/20"
+              />
+            </div>
+          )}
 
-          {mode !== 'reset' && (
+          {!(mode === 'reset' && resetStep === 'new_password') && (
+            <div>
+              <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-slate-300">
+                Email Address
+              </label>
+              <input
+                id="auth-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                disabled={mode === 'reset' && resetStep === 'otp'}
+                className="w-full rounded-xl border border-slate-700 bg-space-950/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-orbit-cyan/60 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/20 disabled:opacity-60"
+              />
+            </div>
+          )}
+
+          {mode === 'reset' && resetStep === 'otp' && (
+            <div className="space-y-3 pt-1">
+              <OtpInput value={otp} onChange={setOtp} disabled={submitting} />
+              <div className="text-center">
+                <button
+                  type="button"
+                  disabled={cooldown > 0 || submitting}
+                  onClick={() => void handleResendResetOtp()}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-orbit-electric hover:text-orbit-glow disabled:text-slate-500"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  {cooldown > 0 ? `Resend OTP in ${cooldown}s` : 'Resend OTP'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {(mode === 'login' ||
+            mode === 'signup' ||
+            (mode === 'reset' && resetStep === 'new_password')) && (
             <div>
               <label
                 htmlFor="auth-password"
                 className="mb-1 block text-xs font-medium text-slate-300"
               >
-                Password
+                {mode === 'reset' ? 'New Password' : 'Password'}
+              </label>
+              <div className="relative">
+                <input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={mode === 'login' ? 6 : 8}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === 'login' ? 'Enter your password' : 'Minimum 8 characters'}
+                  className="w-full rounded-xl border border-slate-700 bg-space-950/80 py-2.5 pl-3.5 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-orbit-cyan/60 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:text-white"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {(mode === 'signup' || (mode === 'reset' && resetStep === 'new_password')) && (
+            <div>
+              <label
+                htmlFor="auth-confirm-password"
+                className="mb-1 block text-xs font-medium text-slate-300"
+              >
+                Confirm New Password
               </label>
               <input
-                id="auth-password"
+                id="auth-confirm-password"
                 type="password"
                 required
                 minLength={6}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter your new password"
                 className="w-full rounded-xl border border-slate-700 bg-space-950/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-orbit-cyan/60 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/20"
               />
             </div>
@@ -205,7 +396,11 @@ export function AuthPage() {
 
           <button
             type="submit"
-            disabled={submitting || !isConfigured}
+            disabled={
+              submitting ||
+              !isConfigured ||
+              (mode === 'reset' && resetStep === 'otp' && otp.length !== 6)
+            }
             className="w-full rounded-xl bg-gradient-to-r from-orbit-blue to-orbit-cyan px-4 py-2.5 text-sm font-semibold text-white shadow-glow-cyan transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting
@@ -214,7 +409,11 @@ export function AuthPage() {
                 ? 'Sign In'
                 : mode === 'signup'
                   ? 'Create Account'
-                  : 'Send Reset Link'}
+                  : resetStep === 'email'
+                    ? 'Send 6-Digit Reset Code'
+                    : resetStep === 'otp'
+                      ? 'Verify Code'
+                      : 'Update Password'}
           </button>
         </form>
       </GlassCard>

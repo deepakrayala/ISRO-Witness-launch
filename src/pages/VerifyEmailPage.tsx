@@ -1,172 +1,105 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
-  AlertTriangle,
+  AlertCircle,
   ArrowRight,
   CheckCircle2,
   Mail,
   RefreshCw,
-  ShieldAlert,
+  Rocket,
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { OtpInput } from '../components/auth/OtpInput';
 import { GlassCard } from '../components/common/GlassCard';
 import { PageHeader } from '../components/common/PageHeader';
 import { useAuth } from '../contexts/AuthContext';
-import { getSupabaseClient } from '../services/supabaseClient';
 
-type VerificationState =
-  | 'verifying'
-  | 'success'
-  | 'already_verified'
-  | 'expired'
-  | 'invalid'
-  | 'failed';
+const RESEND_COOLDOWN_SECONDS = 60;
 
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
-  const { resendVerificationEmail } = useAuth();
+  const navigate = useNavigate();
+  const { verifySignupOtp, resendVerificationEmail } = useAuth();
 
-  const [state, setState] = useState<VerificationState>('verifying');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [resendEmail, setResendEmail] = useState('');
+  const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
+  const [otp, setOtp] = useState('');
+  const [verifying, setVerifying] = useState(false);
+  const [verified, setVerified] = useState(false);
   const [resending, setResending] = useState(false);
-  const [resendFeedback, setResendFeedback] = useState<{
+  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS);
+  const [feedback, setFeedback] = useState<{
     tone: 'success' | 'error';
     text: string;
   } | null>(null);
 
+  // 60-second resend cooldown timer
   useEffect(() => {
-    let active = true;
+    if (cooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldown]);
 
-    const verify = async () => {
-      const supabase = getSupabaseClient();
-      if (!supabase) {
-        if (active) {
-          setState('failed');
-          setErrorMessage('Supabase authentication is not configured for this environment.');
-        }
-        return;
-      }
+  // Brief redirect to dashboard after successful verification
+  useEffect(() => {
+    if (!verified) return;
+    const timer = window.setTimeout(() => {
+      navigate('/', { replace: true });
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [verified, navigate]);
 
-      // Inspect both query parameters and URL hash fragment (Supabase may return errors in either)
-      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-      const urlError = searchParams.get('error') ?? hashParams.get('error');
-      const errorCode = searchParams.get('error_code') ?? hashParams.get('error_code');
-      const errorDescription =
-        searchParams.get('error_description') ?? hashParams.get('error_description');
-
-      if (urlError || errorCode) {
-        const desc = (errorDescription ?? '').replace(/\+/g, ' ').toLowerCase();
-        if (!active) return;
-
-        if (errorCode === 'otp_expired' || desc.includes('expired')) {
-          setState('expired');
-          setErrorMessage('Your verification link has expired. Request a fresh link below.');
-        } else if (desc.includes('already') && desc.includes('verified')) {
-          setState('already_verified');
-          setErrorMessage('This email address has already been verified.');
-        } else if (desc.includes('invalid') || errorCode === 'invalid_grant') {
-          setState('invalid');
-          setErrorMessage('This verification link is invalid or has already been used.');
-        } else {
-          setState('failed');
-          setErrorMessage(
-            errorDescription?.replace(/\+/g, ' ') ||
-              'We could not verify your email address. Please try again.'
-          );
-        }
-        return;
-      }
-
-      // 1. Handle PKCE code exchange flow
-      const code = searchParams.get('code');
-      if (code) {
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
-        if (!active) return;
-        if (error) {
-          const msg = error.message.toLowerCase();
-          if (msg.includes('expired')) {
-            setState('expired');
-          } else if (msg.includes('already')) {
-            setState('already_verified');
-          } else {
-            setState('invalid');
-          }
-          setErrorMessage(error.message);
-          return;
-        }
-        setState('success');
-        return;
-      }
-
-      // 2. Handle token_hash OTP verification flow
-      const tokenHash = searchParams.get('token_hash');
-      const type = searchParams.get('type');
-      if (tokenHash && type) {
-        const { error } = await supabase.auth.verifyOtp({
-          token_hash: tokenHash,
-          type: type === 'email' ? 'email' : 'signup',
-        });
-        if (!active) return;
-        if (error) {
-          const msg = error.message.toLowerCase();
-          if (msg.includes('expired')) {
-            setState('expired');
-          } else if (msg.includes('already')) {
-            setState('already_verified');
-          } else {
-            setState('invalid');
-          }
-          setErrorMessage(error.message);
-          return;
-        }
-        setState('success');
-        return;
-      }
-
-      // 3. Fallback: implicit hash flow / active verified session
-      const { data: sessionData, error: sessionErr } = await supabase.auth.getSession();
-      if (!active) return;
-
-      if (sessionErr) {
-        setState('failed');
-        setErrorMessage(sessionErr.message);
-        return;
-      }
-
-      if (sessionData.session?.user?.email_confirmed_at) {
-        setState('success');
-        return;
-      }
-
-      setState('invalid');
-      setErrorMessage(
-        'No verification token was found in this link. Please open the link directly from your email or request a new one.'
-      );
-    };
-
-    void verify();
-
-    return () => {
-      active = false;
-    };
-  }, [searchParams]);
-
-  const handleResend = async (e: FormEvent) => {
+  const handleVerify = async (e: FormEvent) => {
     e.preventDefault();
-    setResendFeedback(null);
+    setFeedback(null);
+
+    if (!email.trim()) {
+      setFeedback({ tone: 'error', text: 'Please enter the email address you signed up with.' });
+      return;
+    }
+    if (otp.length !== 6) {
+      setFeedback({ tone: 'error', text: 'Please enter all 6 digits of your verification code.' });
+      return;
+    }
+
+    setVerifying(true);
+    try {
+      const res = await verifySignupOtp(email.trim(), otp);
+      if (res.ok) {
+        setVerified(true);
+        setFeedback({ tone: 'success', text: 'Email verified successfully! Redirecting to dashboard...' });
+      } else {
+        const msg = res.message ?? 'Invalid or expired verification code.';
+        const friendly = msg.toLowerCase().includes('expired')
+          ? 'This verification code has expired. Please request a new code below.'
+          : msg.toLowerCase().includes('invalid') || msg.toLowerCase().includes('token')
+            ? 'Incorrect verification code. Please check your email and try again.'
+            : msg;
+        setFeedback({ tone: 'error', text: friendly });
+      }
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (cooldown > 0 || !email.trim()) return;
+    setFeedback(null);
     setResending(true);
 
     try {
-      const res = await resendVerificationEmail(resendEmail.trim());
+      const res = await resendVerificationEmail(email.trim());
       if (res.ok) {
-        setResendFeedback({
+        setOtp('');
+        setCooldown(RESEND_COOLDOWN_SECONDS);
+        setFeedback({
           tone: 'success',
-          text: res.message ?? 'A new verification email has been sent. Please check your inbox.',
+          text: res.message ?? 'A new 6-digit verification code has been sent.',
         });
       } else {
-        setResendFeedback({
+        setFeedback({
           tone: 'error',
-          text: res.message ?? 'Unable to resend verification email.',
+          text: res.message ?? 'Unable to resend verification code.',
         });
       }
     } finally {
@@ -174,196 +107,112 @@ export function VerifyEmailPage() {
     }
   };
 
-  const canResend = state === 'expired' || state === 'invalid' || state === 'failed';
-
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
         eyebrow="ISRO Launch Authentication"
-        title="Email Verification"
-        subtitle="Confirming your account for Sriharikota launch alerts and mission updates."
+        title="Verify Your Email"
+        subtitle="Enter the 6-digit OTP code sent to your registered email address."
       />
 
-      <GlassCard className="mx-auto max-w-lg p-7 text-center sm:p-9">
-        {state === 'verifying' && (
-          <div className="py-6">
-            <div className="relative mx-auto mb-5 h-16 w-16">
-              <div className="absolute inset-0 rounded-full border-2 border-orbit-cyan/20" />
-              <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-orbit-glow" />
-              <div className="absolute inset-4 rounded-full bg-orbit-cyan/15" />
+      <GlassCard className="mx-auto max-w-md p-6 text-center sm:p-8">
+        {verified ? (
+          <div className="py-4">
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-300 shadow-glow-cyan">
+              <CheckCircle2 className="h-10 w-10" />
             </div>
-            <h2 className="text-xl font-semibold text-white">Verifying Your Email...</h2>
-            <p className="mt-2 text-sm text-slate-300">
-              Please wait a moment while we confirm your ISRO Launch account.
-            </p>
-          </div>
-        )}
-
-        {state === 'success' && (
-          <div className="py-3">
-            {/* Animated checkmark badge */}
-            <div className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 shadow-glow-cyan">
-              <svg
-                viewBox="0 0 52 52"
-                className="h-11 w-11 text-emerald-300"
-                fill="none"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="26"
-                  cy="26"
-                  r="23"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  className="opacity-30"
-                />
-                <path
-                  d="M14 27.5 L22.5 35.5 L38.5 18"
-                  stroke="currentColor"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{
-                    strokeDasharray: 40,
-                    strokeDashoffset: 0,
-                    animation: 'fadeIn 0.45s ease-out both',
-                  }}
-                />
-              </svg>
-            </div>
-
-            <h2 className="text-gradient-cyan text-2xl font-bold tracking-tight sm:text-3xl">
+            <h2 className="text-gradient-cyan text-2xl font-bold">
               Email Verified Successfully!
             </h2>
-            <p className="mt-2.5 text-sm text-slate-300">
-              Your ISRO Launch account is ready.
-            </p>
-
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Link
-                to="/"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orbit-blue to-orbit-cyan px-6 py-3 text-sm font-semibold text-white shadow-glow-cyan transition hover:brightness-110"
-              >
-                Explore Launches
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/settings"
-                className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-space-850/80 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-orbit-cyan/40 hover:text-white"
-              >
-                Configure Alerts
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {state === 'already_verified' && (
-          <div className="py-3">
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-sky-400/40 bg-sky-500/15 text-sky-300">
-              <CheckCircle2 className="h-8 w-8" />
-            </div>
-            <h2 className="text-xl font-bold text-white">Email Already Verified</h2>
             <p className="mt-2 text-sm text-slate-300">
-              {errorMessage ?? 'Your email address is already verified. You can sign in and explore launches.'}
+              Your ISRO Launch account is ready. Taking you to the dashboard...
             </p>
-            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-              <Link
-                to="/auth"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orbit-blue to-orbit-cyan px-6 py-2.5 text-sm font-semibold text-white shadow-glow-cyan transition hover:brightness-110"
-              >
-                Sign In
-              </Link>
-              <Link
-                to="/"
-                className="inline-flex items-center justify-center rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-white/5"
-              >
-                Explore Launches
-              </Link>
-            </div>
+            <Link
+              to="/"
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orbit-blue to-orbit-cyan px-6 py-3 text-sm font-semibold text-white shadow-glow-cyan transition hover:brightness-110"
+            >
+              Explore Launches
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
-        )}
-
-        {canResend && (
-          <div className="py-2">
-            <div
-              className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border ${
-                state === 'expired'
-                  ? 'border-amber-400/40 bg-amber-500/15 text-amber-300'
-                  : 'border-rose-400/40 bg-rose-500/15 text-rose-300'
-              }`}
-            >
-              {state === 'expired' ? (
-                <AlertTriangle className="h-8 w-8" />
-              ) : (
-                <ShieldAlert className="h-8 w-8" />
-              )}
+        ) : (
+          <form onSubmit={(e) => void handleVerify(e)} className="space-y-5">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orbit-blue to-orbit-cyan shadow-glow-cyan">
+              <Rocket className="h-6 w-6 -rotate-45 text-white" />
             </div>
 
-            <h2 className="text-xl font-bold text-white">
-              {state === 'expired'
-                ? 'Verification Link Expired'
-                : state === 'invalid'
-                  ? 'Invalid Verification Link'
-                  : 'Verification Failed'}
-            </h2>
-            <p className="mt-2 text-sm text-slate-300">
-              {errorMessage ?? 'Please request a new verification email to activate your account.'}
-            </p>
+            <div>
+              <h2 className="text-lg font-semibold text-white">Enter 6-Digit Code</h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                We sent a verification code to your email. Enter it below to activate your account — no link click needed.
+              </p>
+            </div>
 
-            <form
-              onSubmit={(e) => void handleResend(e)}
-              className="mt-6 space-y-3 border-t border-slate-800/80 pt-5 text-left"
-            >
-              <label
-                htmlFor="resend-email"
-                className="block text-xs font-medium text-slate-300"
-              >
-                Resend Verification Email
+            <div className="text-left">
+              <label htmlFor="otp-email" className="mb-1 block text-xs font-medium text-slate-300">
+                Email Address
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
-                  id="resend-email"
+                  id="otp-email"
                   type="email"
                   required
-                  value={resendEmail}
-                  onChange={(e) => setResendEmail(e.target.value)}
-                  placeholder="Enter your signup email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
                   className="w-full rounded-xl border border-slate-700 bg-space-950/80 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-orbit-cyan/60 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/20"
                 />
               </div>
+            </div>
 
-              {resendFeedback && (
-                <p
-                  className={`rounded-lg border px-3 py-2 text-xs ${
-                    resendFeedback.tone === 'success'
-                      ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-100'
-                      : 'border-rose-400/30 bg-rose-500/10 text-rose-100'
-                  }`}
-                >
-                  {resendFeedback.text}
-                </p>
-              )}
+            <OtpInput value={otp} onChange={setOtp} disabled={verifying} />
 
+            {feedback && (
+              <div
+                className={`flex items-start gap-2 rounded-xl border p-3 text-left text-xs ${
+                  feedback.tone === 'success'
+                    ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-100'
+                    : 'border-rose-400/30 bg-rose-500/10 text-rose-100'
+                }`}
+              >
+                {feedback.tone === 'success' ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                )}
+                <span>{feedback.text}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={verifying || otp.length !== 6}
+              className="w-full rounded-xl bg-gradient-to-r from-orbit-blue to-orbit-cyan px-4 py-3 text-sm font-semibold text-white shadow-glow-cyan transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {verifying ? 'Verifying...' : 'Verify Email'}
+            </button>
+
+            <div className="flex flex-col items-center gap-2 border-t border-slate-800/80 pt-4 text-xs">
               <button
-                type="submit"
-                disabled={resending}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orbit-blue to-orbit-cyan px-4 py-2.5 text-sm font-semibold text-white shadow-glow-cyan transition hover:brightness-110 disabled:opacity-50"
+                type="button"
+                disabled={cooldown > 0 || resending || !email.trim()}
+                onClick={() => void handleResend()}
+                className="inline-flex items-center gap-1.5 font-medium text-orbit-electric transition hover:text-orbit-glow disabled:cursor-not-allowed disabled:text-slate-500"
               >
-                <RefreshCw className={`h-4 w-4 ${resending ? 'animate-spin' : ''}`} />
-                {resending ? 'Sending...' : 'Resend Verification Email'}
+                <RefreshCw className={`h-3.5 w-3.5 ${resending ? 'animate-spin' : ''}`} />
+                {cooldown > 0
+                  ? `Resend OTP in ${cooldown}s`
+                  : resending
+                    ? 'Sending...'
+                    : 'Resend OTP'}
               </button>
-            </form>
 
-            <div className="mt-4">
-              <Link
-                to="/auth"
-                className="text-xs font-medium text-orbit-electric hover:underline"
-              >
+              <Link to="/auth" className="text-slate-400 hover:text-white">
                 Back to Sign In
               </Link>
             </div>
-          </div>
+          </form>
         )}
       </GlassCard>
     </div>

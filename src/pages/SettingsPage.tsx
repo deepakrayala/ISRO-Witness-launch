@@ -9,6 +9,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ChangePasswordCard } from '../components/auth/ChangePasswordCard';
 import { GlassCard } from '../components/common/GlassCard';
 import { PageHeader } from '../components/common/PageHeader';
 import { PermissionBadge, StatusBadge } from '../components/common/StatusBadge';
@@ -483,6 +484,9 @@ export function SettingsPage() {
           </GlassCard>
         </div>
       </div>
+
+      {/* Account Security: Change Password & OTP Recovery */}
+      {user && <ChangePasswordCard />}
 
       {/* Registered / Acknowledged Missions & Notification History */}
       <div className="grid gap-6 lg:grid-cols-3">

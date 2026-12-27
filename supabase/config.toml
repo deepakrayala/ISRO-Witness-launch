@@ -23,8 +23,16 @@ jwt_expiry = 3600
 enable_signup = true
 
 [auth.email.template.confirmation]
-subject = "Verify your email — ISRO Launch"
+subject = "🚀 Verify Your Email | ISRO Launch"
 content_path = "./supabase/templates/confirm-signup.html"
+
+[auth.email.template.recovery]
+subject = "🔐 Password Reset Code | ISRO Launch"
+content_path = "./supabase/templates/reset-password.html"
+
+[auth.email.template.email_change]
+subject = "📧 Confirm Your Email Change | ISRO Launch"
+content_path = "./supabase/templates/email-change.html"
 
 [functions.monitor-launches]
 verify_jwt = false

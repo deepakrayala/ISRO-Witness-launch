@@ -26,7 +26,11 @@ interface AuthContextValue {
   loading: boolean;
   isConfigured: boolean;
   signIn: (email: string, password: string) => Promise<AuthResult>;
-  signUp: (email: string, password: string) => Promise<AuthResult>;
+  signUp: (email: string, password: string, fullName?: string) => Promise<AuthResult>;
+  verifySignupOtp: (email: string, token: string) => Promise<AuthResult>;
+  verifyResetOtp: (email: string, token: string) => Promise<AuthResult>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<AuthResult>;
+  updatePassword: (newPassword: string) => Promise<AuthResult>;
   resendVerificationEmail: (email: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<AuthResult>;
@@ -80,21 +84,93 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [supabase]
   );
 
-  const signUp = useCallback(
-    async (email: string, password: string): Promise<AuthResult> => {
+  const verifySignupOtp = useCallback(
+    async (email: string, token: string): Promise<AuthResult> => {
       if (!supabase) {
         return { ok: false, message: 'Supabase is not configured yet.' };
       }
-      const emailRedirectTo = `${window.location.origin}/auth/verify`;
+      const { error } = await supabase.auth.verifyOtp({
+        email,
+        token,
+        type: 'signup',
+      });
+      if (error) return { ok: false, message: error.message };
+      return { ok: true, message: 'Email verified successfully!' };
+    },
+    [supabase]
+  );
+
+  const verifyResetOtp = useCallback(
+    async (email: string, token: string): Promise<AuthResult> => {
+      if (!supabase) {
+        return { ok: false, message: 'Supabase is not configured yet.' };
+      }
+      const { error } = await supabase.auth.verifyOtp({
+        email,
+        token,
+        type: 'recovery',
+      });
+      if (error) return { ok: false, message: error.message };
+      return { ok: true, message: 'Code verified. Please enter your new password.' };
+    },
+    [supabase]
+  );
+
+  const updatePassword = useCallback(
+    async (newPassword: string): Promise<AuthResult> => {
+      if (!supabase) {
+        return { ok: false, message: 'Supabase is not configured yet.' };
+      }
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) return { ok: false, message: error.message };
+      return { ok: true, message: 'Password updated successfully!' };
+    },
+    [supabase]
+  );
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string): Promise<AuthResult> => {
+      if (!supabase) {
+        return { ok: false, message: 'Supabase is not configured yet.' };
+      }
+      const userEmail = user?.email;
+      if (!userEmail) {
+        return { ok: false, message: 'You must be signed in to change your password.' };
+      }
+
+      // Reauthenticate with current password before allowing update
+      const { error: reauthErr } = await supabase.auth.signInWithPassword({
+        email: userEmail,
+        password: currentPassword,
+      });
+      if (reauthErr) {
+        return { ok: false, message: 'Current password is incorrect.' };
+      }
+
+      const { error: updateErr } = await supabase.auth.updateUser({ password: newPassword });
+      if (updateErr) {
+        return { ok: false, message: updateErr.message };
+      }
+
+      return { ok: true, message: 'Your password has been updated successfully.' };
+    },
+    [supabase, user?.email]
+  );
+
+  const signUp = useCallback(
+    async (email: string, password: string, fullName?: string): Promise<AuthResult> => {
+      if (!supabase) {
+        return { ok: false, message: 'Supabase is not configured yet.' };
+      }
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo },
+        options: fullName ? { data: { full_name: fullName } } : undefined,
       });
       if (error) return { ok: false, message: error.message };
       return {
         ok: true,
-        message: 'Account created! Check your email and click "VERIFY MY EMAIL" to activate your account.',
+        message: 'A 6-digit verification code has been sent to your email.',
       };
     },
     [supabase]
@@ -105,16 +181,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!supabase) {
         return { ok: false, message: 'Supabase is not configured yet.' };
       }
-      const emailRedirectTo = `${window.location.origin}/auth/verify`;
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email,
-        options: { emailRedirectTo },
       });
       if (error) return { ok: false, message: error.message };
       return {
         ok: true,
-        message: 'A new verification email has been sent. Please check your inbox and spam folder.',
+        message: 'A new 6-digit verification code has been sent to your email.',
       };
     },
     [supabase]
@@ -157,6 +231,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isConfigured: Boolean(supabase),
         signIn,
         signUp,
+        verifySignupOtp,
+        verifyResetOtp,
+        changePassword,
+        updatePassword,
         resendVerificationEmail,
         signOut,
         resetPassword,
