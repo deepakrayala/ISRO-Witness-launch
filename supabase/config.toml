@@ -22,6 +22,9 @@ additional_redirect_urls = ["http://localhost:5173/auth/verify", "https://*.verc
 jwt_expiry = 3600
 enable_signup = true
 
+[auth.email]
+otp_length = 6
+
 [auth.email.template.confirmation]
 subject = "🚀 Verify Your Email | ISRO Launch"
 content_path = "./supabase/templates/confirm-signup.html"
