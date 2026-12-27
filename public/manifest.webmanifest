@@ -1,6 +1,6 @@
 {
-  "name": "LaunchAlert – ISRO Sriharikota Rocket Launch Tracker",
-  "short_name": "LaunchAlert",
+  "name": "ISRO Launch – Sriharikota Rocket Launch Tracker",
+  "short_name": "ISRO Launch",
   "description": "Track upcoming ISRO rocket launches from SDSC SHAR, Sriharikota, and get alerts when Launch View Gallery registration opens.",
   "start_url": "/",
   "scope": "/",

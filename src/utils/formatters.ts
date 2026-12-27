@@ -86,13 +86,13 @@ export function getDateConfidenceLabel(confidence: DateConfidence): string {
 export function getRegistrationStatusLabel(status: RegistrationStatus): string {
   switch (status) {
     case 'open':
-      return 'Registration Open';
+      return 'OPEN';
     case 'closed':
-      return 'Registration Closed';
+      return 'CLOSED';
     case 'not_yet_open':
-      return 'Not Yet Open';
+      return 'NOT OPEN';
     case 'unknown':
-      return 'Status Unverified';
+      return 'UNKNOWN';
   }
 }
 

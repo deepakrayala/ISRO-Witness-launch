@@ -2,7 +2,7 @@ import { DISCOVERY_QUERIES, TRUSTED_NEWS_DOMAINS } from '../_shared/constants.ts
 import { fetchWithRetry } from '../_shared/http.ts';
 import { jsonResponse, parseJsonBody, verifyCronRequest } from '../_shared/security.ts';
 import { createServiceClient, logMonitoringEvent } from '../_shared/supabaseClient.ts';
-import { isTrustedDomain } from '../_shared/verification.ts';
+import { extractTentativeWindowFromText, isTrustedDomain } from '../_shared/verification.ts';
 
 interface DiscoverRequestBody {
   dryRun?: boolean;
@@ -116,7 +116,10 @@ Deno.serve(async (req) => {
         link.includes('shar.gov.in') ||
         link.includes('pib.gov.in');
 
+      const tentativeWindow = extractTentativeWindowFromText(`${item.title ?? ''} ${item.snippet ?? ''}`);
+
       // IMPORTANT: Discovery snippets never grant OFFICIAL_CONFIRMED or OPEN registration.
+      // Approximate phrases (e.g. "mid-January 2027", "Q1 2027") are preserved as estimates only.
       const { error: upsertErr } = await supabase.from('launch_sources').upsert(
         {
           mission_id: matchedMission.id,
@@ -124,7 +127,7 @@ Deno.serve(async (req) => {
           source_url: link,
           source_type: isOfficial ? 'isro_official' : 'news_media',
           reported_launch_date: null,
-          reported_launch_window: null,
+          reported_launch_window: tentativeWindow ? `Expected around ${tentativeWindow}` : null,
           confidence_level: 'REPORTED',
           publication_date: null,
           last_verified_at: new Date().toISOString(),

@@ -86,7 +86,7 @@ export async function sendTestBrowserNotification(): Promise<LocalNotificationRe
     };
   }
 
-  const title = 'LaunchAlert — Browser Notification Check';
+  const title = 'ISRO Launch — Browser Notification Check';
   const options: NotificationOptions = {
     body: 'Local notifications are working on this device. Remote push alerts will activate once Firebase Cloud Messaging is connected.',
     icon: '/icons/icon-192.png',

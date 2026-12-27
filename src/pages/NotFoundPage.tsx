@@ -12,7 +12,7 @@ export function NotFoundPage() {
       </p>
       <h1 className="mt-2 text-2xl font-bold text-white">Page Not Found</h1>
       <p className="mt-2 text-sm text-slate-300">
-        The route you requested doesn&apos;t exist in LaunchAlert. Return to Mission Control
+        The route you requested doesn&apos;t exist in ISRO Launch. Return to Mission Control
         to keep tracking Sriharikota launches.
       </p>
       <Link

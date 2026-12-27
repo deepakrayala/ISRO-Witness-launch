@@ -4,14 +4,16 @@
  * Never place service role keys or private credentials in frontend code.
  */
 export const appConfig = {
-  appName: 'LaunchAlert',
+  appName: 'ISRO Launch',
   tagline: 'ISRO Sriharikota Rocket Launch Tracker',
+  // Production mode uses Supabase whenever public credentials are configured.
+  // Mock sample data fallback has been removed to prevent fake missions in production.
   dataMode:
-    import.meta.env.VITE_DATA_MODE === 'supabase' &&
-    Boolean(import.meta.env.VITE_SUPABASE_URL) &&
-    Boolean(import.meta.env.VITE_SUPABASE_ANON_KEY)
+    Boolean((import.meta.env.VITE_SUPABASE_URL ?? '').trim()) &&
+    Boolean((import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim()) &&
+    !(import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim().startsWith('sb_secret_')
       ? ('supabase' as const)
-      : ('mock' as const),
+      : ('unconfigured' as const),
 
   supabase: {
     url: (import.meta.env.VITE_SUPABASE_URL ?? '').trim(),
@@ -22,7 +24,7 @@ export const appConfig = {
       if (!this.url || !this.anonKey) return false;
       if (this.anonKey.startsWith('sb_secret_')) {
         console.error(
-          '[LaunchAlert] Refusing to initialize Supabase client with an sb_secret_ key. Use your public sb_publishable_ key instead.'
+          '[ISRO Launch] Refusing to initialize Supabase client with an sb_secret_ key. Use your public sb_publishable_ key instead.'
         );
         return false;
       }
@@ -31,13 +33,13 @@ export const appConfig = {
   },
 
   firebase: {
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? '',
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? '',
-    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID ?? '',
-    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ?? '',
-    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '',
-    appId: import.meta.env.VITE_FIREBASE_APP_ID ?? '',
-    vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY ?? '',
+    apiKey: (import.meta.env.VITE_FIREBASE_API_KEY ?? '').trim(),
+    authDomain: (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? '').trim(),
+    projectId: (import.meta.env.VITE_FIREBASE_PROJECT_ID ?? '').trim(),
+    storageBucket: (import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ?? '').trim(),
+    messagingSenderId: (import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '').trim(),
+    appId: (import.meta.env.VITE_FIREBASE_APP_ID ?? '').trim(),
+    vapidKey: (import.meta.env.VITE_FIREBASE_VAPID_KEY ?? '').trim(),
     get isConfigured(): boolean {
       return Boolean(
         this.apiKey &&
@@ -53,6 +55,6 @@ export const appConfig = {
     isroHome: 'https://www.isro.gov.in/',
     sdscShar: 'https://www.shar.gov.in/',
     launchViewGallery: 'https://lvg.shar.gov.in/VSCREGISTRATION/index.jsp',
-    isroMissions: 'https://www.isro.gov.in/Missions.html',
+    isroMissions: 'https://www.isro.gov.in/LaunchMissions.html',
   },
 };

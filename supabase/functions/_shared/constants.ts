@@ -1,7 +1,17 @@
 export const OFFICIAL_SOURCES = [
   {
+    name: 'ISRO Official Home',
+    url: 'https://www.isro.gov.in/',
+    sourceType: 'isro_official' as const,
+  },
+  {
     name: 'ISRO Launch Missions',
     url: 'https://www.isro.gov.in/LaunchMissions.html',
+    sourceType: 'isro_official' as const,
+  },
+  {
+    name: 'ISRO Timeline',
+    url: 'https://www.isro.gov.in/Timeline.html',
     sourceType: 'isro_official' as const,
   },
   {

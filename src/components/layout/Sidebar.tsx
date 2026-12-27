@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   Rocket,
   Settings,
-  Orbit,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { appConfig } from '../../services/config';
@@ -24,7 +23,7 @@ export function Sidebar() {
       {/* Brand */}
       <div className="flex h-16 items-center gap-3 border-b border-slate-800/70 px-5">
         <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orbit-blue to-orbit-cyan shadow-glow-cyan">
-          <Orbit className="h-5 w-5 text-white" />
+          <Rocket className="h-5 w-5 -rotate-45 text-white" />
         </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold tracking-wide text-white">
@@ -76,7 +75,7 @@ export function Sidebar() {
             <span className="text-[11px] font-medium text-slate-400">Data Source</span>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-              {appConfig.dataMode === 'mock' ? 'Mock Mode' : 'Supabase'}
+              {appConfig.dataMode === 'supabase' ? 'Supabase' : 'Not Connected'}
             </span>
           </div>
           <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">

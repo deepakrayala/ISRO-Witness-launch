@@ -79,7 +79,7 @@ export function buildRegistrationOpenMessage(missionName: string): {
   body: string;
 } {
   return {
-    title: '🚀 ISRO REGISTRATION IS OPEN!',
-    body: `Registration for ${missionName} at Sriharikota is now OPEN! Register immediately to witness the launch.`,
+    title: 'ISRO Launch Registration OPEN!',
+    body: `Registration is now officially open for ${missionName}. Register now before slots fill up.`,
   };
 }

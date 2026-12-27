@@ -137,7 +137,7 @@ export async function subscribeForegroundMessages(
   if (!messaging) return () => undefined;
 
   return onMessage(messaging, (msg) => {
-    const title = msg.notification?.title ?? msg.data?.title ?? 'LaunchAlert Update';
+    const title = msg.notification?.title ?? msg.data?.title ?? 'ISRO Launch Update';
     const body = msg.notification?.body ?? msg.data?.body ?? '';
     const url = msg.data?.url;
     handler({ title, body, url });

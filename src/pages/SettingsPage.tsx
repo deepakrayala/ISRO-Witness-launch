@@ -438,7 +438,7 @@ export function SettingsPage() {
             {isInstalled ? (
               <div className="mt-3 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-xs text-emerald-100">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                LaunchAlert is installed on this device.
+                ISRO Launch is installed on this device.
               </div>
             ) : canInstall ? (
               <button
@@ -447,7 +447,7 @@ export function SettingsPage() {
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orbit-blue to-orbit-cyan px-4 py-2.5 text-sm font-semibold text-white shadow-glow-cyan transition hover:brightness-110"
               >
                 <Download className="h-4 w-4" />
-                Install LaunchAlert
+                Install ISRO Launch
               </button>
             ) : null}
 
@@ -457,7 +457,7 @@ export function SettingsPage() {
                   1
                 </span>
                 <span>
-                  Open LaunchAlert over HTTPS in <strong className="text-white">Android Chrome</strong>.
+                  Open ISRO Launch over HTTPS in <strong className="text-white">Android Chrome</strong>.
                 </span>
               </li>
               <li className="flex gap-2.5">

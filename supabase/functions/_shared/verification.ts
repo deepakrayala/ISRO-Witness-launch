@@ -51,6 +51,23 @@ export function extractIsoDatesFromText(text: string): string[] {
   return Array.from(matches);
 }
 
+/**
+ * Extracts approximate/tentative launch window phrases (e.g. "mid-January 2027",
+ * "early March 2027", "Q1 2027") WITHOUT inventing an exact calendar date.
+ */
+export function extractTentativeWindowFromText(text: string): string | null {
+  const patterns = [
+    /\b(early|mid|late)[-\s]+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(20\d{2})\b/i,
+    /\b(Q[1-4])\s+(20\d{2})\b/i,
+    /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(20\d{2})\b/i,
+  ];
+  for (const re of patterns) {
+    const match = text.match(re);
+    if (match) return match[0];
+  }
+  return null;
+}
+
 export interface SourceRecordForVerification {
   source_name: string;
   source_url: string;

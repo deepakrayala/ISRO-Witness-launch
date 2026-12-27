@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
           token: dev.device_token,
           title: msg.title,
           body: msg.body,
-          url: `/launches/${mission.slug}`,
+          url: regStatus.registration_url || 'https://lvg.shar.gov.in/VSCREGISTRATION/index.jsp',
           missionId: mission.id,
           missionSlug: mission.slug,
           alertId,

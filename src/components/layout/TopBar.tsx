@@ -1,4 +1,4 @@
-import { Bell, Download, Orbit, Radio, UserCircle2 } from 'lucide-react';
+import { Bell, Download, Radio, Rocket, UserCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotifications } from '../../hooks/useNotifications';
@@ -15,7 +15,7 @@ export function TopBar() {
       {/* Mobile Brand */}
       <Link to="/" className="flex items-center gap-2.5 md:hidden">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orbit-blue to-orbit-cyan shadow-glow-cyan">
-          <Orbit className="h-4 w-4 text-white" />
+          <Rocket className="h-4 w-4 -rotate-45 text-white" />
         </div>
         <span className="text-sm font-semibold tracking-wide text-white">
           {appConfig.appName}

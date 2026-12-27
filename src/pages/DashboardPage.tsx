@@ -80,7 +80,7 @@ export function DashboardPage() {
     <div className="animate-fade-in space-y-6">
       <PageHeader
         eyebrow="Mission Control"
-        title="Welcome to LaunchAlert"
+        title="Welcome to ISRO Launch"
         subtitle="Track upcoming ISRO rocket launches from SDSC SHAR, Sriharikota, and get timely alerts when Launch View Gallery registration opens."
         actions={
           <button
@@ -169,7 +169,7 @@ export function DashboardPage() {
                   <div className="flex items-center justify-between gap-2">
                     <dt className="text-slate-400">Pipeline Mode</dt>
                     <dd className="font-medium text-amber-300">
-                      {appConfig.dataMode === 'mock' ? 'Mock (Phase 1)' : 'Supabase Live'}
+                      {appConfig.dataMode === 'supabase' ? 'Supabase Live' : 'Not Connected'}
                     </dd>
                   </div>
                 </dl>

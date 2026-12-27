@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { AlertCircle, CheckCircle2, LogOut, Orbit, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle2, LogOut, Rocket, ShieldCheck } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { GlassCard } from '../components/common/GlassCard';
 import { PageHeader } from '../components/common/PageHeader';
@@ -94,19 +94,19 @@ export function AuthPage() {
     <div className="animate-fade-in space-y-6">
       <PageHeader
         eyebrow="Supabase Authentication"
-        title="LaunchAlert Account"
+        title="ISRO Launch Account"
         subtitle="Sign in to sync your alert preferences, registration statuses, and device push subscriptions securely."
       />
 
       <GlassCard className="mx-auto max-w-md p-6 sm:p-7">
         <div className="mb-5 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orbit-blue to-orbit-cyan shadow-glow-cyan">
-            <Orbit className="h-5 w-5 text-white" />
+            <Rocket className="h-5 w-5 -rotate-45 text-white" />
           </div>
           <div>
             <h2 className="text-base font-semibold text-white">
               {mode === 'login'
-                ? 'Sign in to LaunchAlert'
+                ? 'Sign in to ISRO Launch'
                 : mode === 'signup'
                   ? 'Create an Account'
                   : 'Reset Password'}

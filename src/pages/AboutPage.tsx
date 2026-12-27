@@ -2,7 +2,7 @@ import {
   AlertTriangle,
   ExternalLink,
   MapPin,
-  Orbit,
+  Rocket,
   ShieldCheck,
   Ticket,
 } from 'lucide-react';
@@ -38,18 +38,18 @@ export function AboutPage() {
     <div className="animate-fade-in space-y-6">
       <PageHeader
         eyebrow="Information"
-        title="About LaunchAlert"
+        title="About ISRO Launch"
         subtitle="How this independent tracker monitors Sriharikota rocket launches and Launch View Gallery announcements."
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <GlassCard className="p-5 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-white">
-            <Orbit className="h-5 w-5 text-orbit-electric" />
-            What LaunchAlert Does
+            <Rocket className="h-5 w-5 -rotate-45 text-orbit-electric" />
+            What ISRO Launch Does
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-300">
-            LaunchAlert helps space enthusiasts track upcoming ISRO rocket launches from
+            ISRO Launch helps space enthusiasts track upcoming ISRO rocket launches from
             Satish Dhawan Space Centre (SDSC SHAR), Sriharikota. It is designed to surface
             genuine launch announcements with clear date-confidence labels and alert users
             quickly when Launch View Gallery (LVG) registration opens.
@@ -76,7 +76,7 @@ export function AboutPage() {
           <p className="mt-3 text-sm leading-relaxed text-slate-300">
             Registration takes place exclusively on the official SDSC SHAR LVG portal.
             Visitors typically need to register ahead of the launch date with valid
-            identification details. LaunchAlert never collects your registration data or
+            identification details. ISRO Launch never collects your registration data or
             books passes on your behalf—it links you directly to the official portal.
           </p>
         </GlassCard>
@@ -127,7 +127,7 @@ export function AboutPage() {
         <div>
           <h3 className="font-semibold text-amber-200">Independence Disclaimer</h3>
           <p className="mt-1 text-xs leading-relaxed text-amber-100/90">
-            LaunchAlert is an independent community project and is <strong>not affiliated
+            ISRO Launch is an independent community project and is <strong>not affiliated
             with, endorsed by, or operated by ISRO</strong> (Indian Space Research
             Organisation) or SDSC SHAR. Always confirm official launch schedules, gate
             timings, and registration rules directly on official government websites.
