@@ -137,7 +137,9 @@ export async function fetchSupabaseMissions(options: {
   }
 
   const { data: missions, error } = await req;
-  if (error) throw new Error(error.message);
+  if (error) {
+    throw new Error(`Unable to read table "missions": ${error.message}`);
+  }
 
   const missionRows = (missions ?? []) as DbMission[];
   const ids = missionRows.map((m) => m.id);
@@ -150,9 +152,25 @@ export async function fetchSupabaseMissions(options: {
       supabase.from('launch_sources').select('*').in('mission_id', ids),
       supabase.from('registration_status').select('*').in('mission_id', ids),
     ]);
+    if (srcRes.error) {
+      throw new Error(`Unable to read table "launch_sources": ${srcRes.error.message}`);
+    }
+    if (regRes.error) {
+      throw new Error(`Unable to read table "registration_status": ${regRes.error.message}`);
+    }
     sourcesRows = (srcRes.data ?? []) as DbLaunchSource[];
     regRows = (regRes.data ?? []) as DbRegistrationStatus[];
   }
+
+  const statusPriority: Record<MissionStatus, number> = {
+    in_progress: 0,
+    upcoming: 1,
+    delayed: 2,
+    postponed: 3,
+    unknown: 4,
+    completed: 5,
+    cancelled: 6,
+  };
 
   let mapped = missionRows.map((row) =>
     mapDbMissionToUi(
@@ -161,6 +179,26 @@ export async function fetchSupabaseMissions(options: {
       regRows.find((r) => r.mission_id === row.id) ?? null
     )
   );
+
+  mapped.sort((a, b) => {
+    const orderDiff = (statusPriority[a.status] ?? 9) - (statusPriority[b.status] ?? 9);
+    if (orderDiff !== 0) return orderDiff;
+
+    // For completed/cancelled historical records, show newest first
+    if (a.status === 'completed' || a.status === 'cancelled') {
+      const aMs = a.launchDateIso ? new Date(a.launchDateIso).getTime() : 0;
+      const bMs = b.launchDateIso ? new Date(b.launchDateIso).getTime() : 0;
+      return bMs - aMs;
+    }
+
+    // For upcoming/active, show earliest dated first
+    if (a.launchDateIso && b.launchDateIso) {
+      return new Date(a.launchDateIso).getTime() - new Date(b.launchDateIso).getTime();
+    }
+    if (a.launchDateIso) return -1;
+    if (b.launchDateIso) return 1;
+    return 0;
+  });
 
   if (options.query && options.query.trim()) {
     const q = options.query.trim().toLowerCase();

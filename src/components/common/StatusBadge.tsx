@@ -62,11 +62,14 @@ export function StatusBadge({ label, tone, dot = false, className }: BadgeProps)
 export function MissionStatusBadge({ status }: { status: MissionStatus }) {
   const map: Record<MissionStatus, BadgeProps['tone']> = {
     upcoming: 'cyan',
+    in_progress: 'blue',
     completed: 'emerald',
     postponed: 'amber',
+    delayed: 'amber',
     cancelled: 'rose',
+    unknown: 'slate',
   };
-  return <StatusBadge label={getMissionStatusLabel(status)} tone={map[status]} dot />;
+  return <StatusBadge label={getMissionStatusLabel(status)} tone={map[status] ?? 'slate'} dot />;
 }
 
 export function RegistrationStatusBadge({ status }: { status: RegistrationStatus }) {

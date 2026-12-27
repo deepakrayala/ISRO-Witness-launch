@@ -1,4 +1,11 @@
-export type MissionStatus = 'upcoming' | 'completed' | 'postponed' | 'cancelled';
+export type MissionStatus =
+  | 'upcoming'
+  | 'completed'
+  | 'postponed'
+  | 'delayed'
+  | 'cancelled'
+  | 'in_progress'
+  | 'unknown';
 
 export type DateConfidence =
   | 'confirmed'

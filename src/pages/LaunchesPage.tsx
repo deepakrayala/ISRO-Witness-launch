@@ -13,8 +13,9 @@ import { cn } from '../utils/cn';
 const STATUS_TABS: Array<{ value: MissionStatus | 'all'; label: string }> = [
   { value: 'all', label: 'All Missions' },
   { value: 'upcoming', label: 'Upcoming' },
-  { value: 'postponed', label: 'Postponed' },
   { value: 'completed', label: 'Completed' },
+  { value: 'postponed', label: 'Postponed' },
+  { value: 'delayed', label: 'Delayed' },
   { value: 'cancelled', label: 'Cancelled' },
 ];
 

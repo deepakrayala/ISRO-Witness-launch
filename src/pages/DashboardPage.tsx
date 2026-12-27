@@ -17,7 +17,6 @@ import { appConfig } from '../services/config';
 import {
   getMissions,
   getMonitoringMetadata,
-  getRecentAnnouncements,
 } from '../services/launchService';
 import type {
   LaunchAnnouncement,
@@ -44,19 +43,36 @@ export function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const [missionsRes, announcementsRes, monitoringRes, alertsRes] = await Promise.all([
-        getMissions({ status: 'upcoming' }),
-        getRecentAnnouncements(),
-        getMonitoringMetadata(),
-        getRegistrationAlerts(),
+      const [missionsRes, monitoringRes, alertsRes] = await Promise.all([
+        getMissions({ status: 'all' }),
+        getMonitoringMetadata().catch(() => null),
+        getRegistrationAlerts().catch(() => ({ data: [] })),
       ]);
 
+      const allMissions = missionsRes.data;
+      const upcomingMissions = allMissions.filter(
+        (m) => m.status === 'upcoming' || m.status === 'in_progress'
+      );
+
+      const announcements: LaunchAnnouncement[] = allMissions.slice(0, 6).map((m) => ({
+        id: `mission-${m.id}`,
+        missionId: m.id,
+        missionSlug: m.slug,
+        title: m.name,
+        summary: m.description,
+        publishedAtIso: m.lastUpdatedIso,
+        category: m.registrationStatus === 'open' ? 'registration' : 'mission_update',
+        sourceLabel: m.sources[0]?.label ?? 'ISRO Official Launch Missions',
+        sourceUrl: m.sources[0]?.url ?? m.registrationPortalUrl,
+        isMockData: false,
+      }));
+
       setState({
-        nextMission: missionsRes.data[0] ?? null,
-        upcomingCount: missionsRes.data.length,
+        nextMission: upcomingMissions[0] ?? null,
+        upcomingCount: upcomingMissions.length,
         openAlertsCount: alertsRes.data.filter((a) => a.registrationStatus === 'open').length,
-        announcements: announcementsRes.data,
-        monitoring: monitoringRes.data,
+        announcements,
+        monitoring: monitoringRes?.data ?? null,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load dashboard telemetry.');

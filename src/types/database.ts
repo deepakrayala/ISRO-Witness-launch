@@ -6,7 +6,14 @@ export type DbDateConfidence =
   | 'UNKNOWN';
 
 export type DbRegistrationState = 'OPEN' | 'CLOSED' | 'NOT_YET_OPEN' | 'UNKNOWN';
-export type DbMissionStatus = 'upcoming' | 'completed' | 'postponed' | 'cancelled';
+export type DbMissionStatus =
+  | 'upcoming'
+  | 'completed'
+  | 'postponed'
+  | 'delayed'
+  | 'cancelled'
+  | 'in_progress'
+  | 'unknown';
 
 export interface DbProfile {
   id: string;

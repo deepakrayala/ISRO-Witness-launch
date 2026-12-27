@@ -61,12 +61,19 @@ export function getMissionStatusLabel(status: MissionStatus): string {
   switch (status) {
     case 'upcoming':
       return 'Upcoming';
+    case 'in_progress':
+      return 'In Progress';
     case 'completed':
       return 'Completed';
     case 'postponed':
       return 'Postponed';
+    case 'delayed':
+      return 'Delayed';
     case 'cancelled':
       return 'Cancelled';
+    case 'unknown':
+    default:
+      return 'Unknown';
   }
 }
 
