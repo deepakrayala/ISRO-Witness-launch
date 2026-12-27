@@ -73,6 +73,17 @@ export interface LaunchMission {
   lastUpdatedIso: string;
   /** Clearly flags mock/placeholder data used only in frontend development. */
   isMockData: boolean;
+  /** Postponement, delay & cancellation tracking metadata */
+  originalLaunchLabel?: string | null;
+  postponementCount?: number;
+  latestPostponementReason?: string | null;
+  hasSourceDisagreement?: boolean;
+  disagreementSummary?: string | null;
+  cancellationVerified?: boolean;
+  cancellationReason?: string | null;
+  cancellationAnnouncedAtIso?: string | null;
+  cancellationSourceUrl?: string | null;
+  statusVerificationLevel?: 'OFFICIAL_CONFIRMED' | 'REPORTED' | 'UNKNOWN';
 }
 
 export interface LaunchAnnouncement {

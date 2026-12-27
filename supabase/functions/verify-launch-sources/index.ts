@@ -1,6 +1,10 @@
 import { jsonResponse, parseJsonBody, verifyCronRequest } from '../_shared/security.ts';
 import { createServiceClient, logMonitoringEvent } from '../_shared/supabaseClient.ts';
 import {
+  buildPostponementEventKey,
+  classifyMissionStatus,
+} from '../_shared/postponementLogic.ts';
+import {
   resolveMissionSchedule,
   type SourceRecordForVerification,
 } from '../_shared/verification.ts';
@@ -24,9 +28,9 @@ Deno.serve(async (req) => {
   let query = supabase
     .from('missions')
     .select(
-      'id, mission_name, expected_launch_date, expected_launch_window, date_confidence, has_source_disagreement'
+      'id, mission_name, mission_status, expected_launch_date, expected_launch_window, original_launch_date, original_launch_window, postponement_count, date_confidence, has_source_disagreement, cancellation_verified'
     )
-    .in('mission_status', ['upcoming', 'postponed']);
+    .in('mission_status', ['upcoming', 'postponed', 'delayed', 'unknown']);
 
   if (body.missionId) {
     query = query.eq('id', body.missionId);
@@ -83,12 +87,69 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (dateChanged || outcome.hasDisagreement !== mission.has_source_disagreement) {
+    let nextPostponementCount = Number(mission.postponement_count ?? 0);
+
+    // Record a distinct postponement ONLY when a genuine previous->new date change occurs
+    const hasPreviousSchedule = Boolean(
+      mission.expected_launch_date || mission.expected_launch_window
+    );
+    const hasNewSchedule = Boolean(outcome.bestDate || outcome.bestWindow);
+    const scheduleMoved =
+      hasPreviousSchedule &&
+      hasNewSchedule &&
+      (outcome.bestDate !== mission.expected_launch_date ||
+        outcome.bestWindow !== mission.expected_launch_window);
+
+    if (scheduleMoved && outcome.winningSourceUrl) {
+      const prevVal = mission.expected_launch_date ?? mission.expected_launch_window;
+      const newVal = outcome.bestDate ?? outcome.bestWindow;
+      const eventKey = buildPostponementEventKey(mission.id, prevVal, newVal);
+
+      const { error: ppErr } = await supabase.from('mission_postponements').insert({
+        mission_id: mission.id,
+        event_key: eventKey,
+        previous_date: mission.expected_launch_date,
+        previous_window: mission.expected_launch_window,
+        new_date: outcome.bestDate,
+        new_window: outcome.bestWindow,
+        reason: outcome.hasDisagreement
+          ? 'Schedule changed with conflicting source estimates.'
+          : 'Schedule change detected from verified source.',
+        source_url: outcome.winningSourceUrl,
+        verification_level:
+          outcome.bestConfidence === 'OFFICIAL_CONFIRMED' ||
+          outcome.bestConfidence === 'OFFICIAL_TARGET'
+            ? 'OFFICIAL_CONFIRMED'
+            : 'REPORTED',
+      });
+
+      // Only increment count when a brand-new event_key row was inserted (no duplicate counting)
+      if (!ppErr) {
+        nextPostponementCount += 1;
+      }
+    }
+
+    const classified = classifyMissionStatus({
+      currentStatus: mission.mission_status,
+      postponementCount: nextPostponementCount,
+      isCompletedVerified: false,
+      isInProgress: mission.mission_status === 'in_progress',
+      isCancelledOfficial: Boolean(mission.cancellation_verified),
+      isCancelledReported: false,
+      hasSufficientEvidence: Boolean(outcome.bestDate || outcome.bestWindow || (sources ?? []).length > 0),
+    });
+
+    if (dateChanged || outcome.hasDisagreement !== mission.has_source_disagreement || nextPostponementCount !== mission.postponement_count) {
       const { error: updErr } = await supabase
         .from('missions')
         .update({
           expected_launch_date: outcome.bestDate,
           expected_launch_window: outcome.bestWindow,
+          original_launch_date: mission.original_launch_date ?? mission.expected_launch_date,
+          original_launch_window: mission.original_launch_window ?? mission.expected_launch_window,
+          postponement_count: nextPostponementCount,
+          mission_status: classified.status,
+          status_verification_level: classified.verificationLevel,
           date_confidence: outcome.bestConfidence,
           has_source_disagreement: outcome.hasDisagreement,
           disagreement_summary: outcome.disagreementSummary,

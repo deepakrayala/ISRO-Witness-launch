@@ -36,6 +36,15 @@ export interface DbMission {
   description: string | null;
   has_source_disagreement: boolean;
   disagreement_summary: string | null;
+  original_launch_date?: string | null;
+  original_launch_window?: string | null;
+  postponement_count?: number;
+  latest_postponement_reason?: string | null;
+  cancellation_verified?: boolean;
+  cancellation_reason?: string | null;
+  cancellation_announced_at?: string | null;
+  cancellation_source_url?: string | null;
+  status_verification_level?: 'OFFICIAL_CONFIRMED' | 'REPORTED' | 'UNKNOWN';
   is_mock_data: boolean;
   created_at: string;
   updated_at: string;

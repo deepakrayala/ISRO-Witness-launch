@@ -64,6 +64,8 @@ export const DISCOVERY_QUERIES: readonly string[] = [
   'next Sriharikota rocket launch',
   'Gaganyaan launch schedule ISRO',
   'upcoming PSLV GSLV LVM3 mission ISRO',
+  'ISRO launch postponed delayed revised date',
+  'ISRO mission cancelled announcement SDSC SHAR',
   'Sriharikota Launch View Gallery registration',
   'ISRO launch viewing registration opening announcement',
 ];

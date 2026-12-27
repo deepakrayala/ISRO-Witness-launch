@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/reminders.test.mjs tests/monitoring_and_registration.test.mjs tests/monitoring_status_security.test.mjs"
+    "test": "node --test tests/reminders.test.mjs tests/monitoring_and_registration.test.mjs tests/monitoring_status_security.test.mjs tests/postponement_tracking.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

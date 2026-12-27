@@ -117,6 +117,16 @@ export function mapDbMissionToUi(
     })),
     lastUpdatedIso: row.updated_at,
     isMockData: row.is_mock_data,
+    originalLaunchLabel: row.original_launch_window ?? row.original_launch_date ?? null,
+    postponementCount: row.postponement_count ?? 0,
+    latestPostponementReason: row.latest_postponement_reason ?? null,
+    hasSourceDisagreement: row.has_source_disagreement,
+    disagreementSummary: row.disagreement_summary,
+    cancellationVerified: row.cancellation_verified ?? false,
+    cancellationReason: row.cancellation_reason ?? null,
+    cancellationAnnouncedAtIso: row.cancellation_announced_at ?? null,
+    cancellationSourceUrl: row.cancellation_source_url ?? null,
+    statusVerificationLevel: row.status_verification_level ?? 'UNKNOWN',
   };
 }
 
