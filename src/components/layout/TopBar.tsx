@@ -1,4 +1,4 @@
-import { Bell, Download, Radio, Rocket, UserCircle2 } from 'lucide-react';
+import { Bell, Download, Radio, UserCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotifications } from '../../hooks/useNotifications';
@@ -14,9 +14,11 @@ export function TopBar() {
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-800/70 bg-space-950/70 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
       {/* Mobile Brand */}
       <Link to="/" className="flex items-center gap-2.5 md:hidden">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orbit-blue to-orbit-cyan shadow-glow-cyan">
-          <Rocket className="h-4 w-4 -rotate-45 text-white" />
-        </div>
+        <img
+          src="/icons/icon-192.png"
+          alt="ISRO Launch"
+          className="h-8 w-8 shrink-0 rounded-lg border border-orbit-cyan/30 object-cover shadow-glow-cyan"
+        />
         <span className="text-sm font-semibold tracking-wide text-white">
           {appConfig.appName}
         </span>

@@ -22,9 +22,11 @@ export function Sidebar() {
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-800/80 bg-space-900/75 backdrop-blur-xl md:flex">
       {/* Brand */}
       <div className="flex h-16 items-center gap-3 border-b border-slate-800/70 px-5">
-        <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orbit-blue to-orbit-cyan shadow-glow-cyan">
-          <Rocket className="h-5 w-5 -rotate-45 text-white" />
-        </div>
+        <img
+          src="/icons/icon-192.png"
+          alt="ISRO Launch"
+          className="h-9 w-9 shrink-0 rounded-xl border border-orbit-cyan/30 object-cover shadow-glow-cyan"
+        />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold tracking-wide text-white">
             {appConfig.appName}
