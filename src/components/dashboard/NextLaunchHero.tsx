@@ -15,7 +15,20 @@ interface NextLaunchHeroProps {
 
 export function NextLaunchHero({ mission }: NextLaunchHeroProps) {
   return (
-    <section className="glass-panel relative overflow-hidden rounded-2xl border border-orbit-cyan/25 p-4 shadow-glow-blue sm:rounded-3xl sm:p-7 lg:p-8">
+    <section
+      className={`glass-panel relative overflow-hidden rounded-2xl border p-4 shadow-glow-blue sm:rounded-3xl sm:p-7 lg:p-8 ${
+        mission.registrationStatus === 'open'
+          ? 'border-emerald-400/50 ring-1 ring-emerald-400/25'
+          : 'border-orbit-cyan/25'
+      }`}
+    >
+      {/* Prominent Green Ribbon when Launch View Gallery registration is OPEN */}
+      {mission.registrationStatus === 'open' && (
+        <div className="mb-4 -mx-4 -mt-4 flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-4 py-2 text-center text-xs font-bold uppercase tracking-[0.16em] text-white shadow-md sm:-mx-7 sm:-mt-7 lg:-mx-8 lg:-mt-8">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+          Registration Open for This Launch
+        </div>
+      )}
       {/* Subtle orbital ring graphic inside hero */}
       <div
         className="pointer-events-none absolute -right-24 -top-24 hidden h-72 w-72 rounded-full border border-orbit-cyan/15 sm:block"

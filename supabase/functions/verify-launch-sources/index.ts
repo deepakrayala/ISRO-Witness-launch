@@ -1,5 +1,6 @@
 import { jsonResponse, parseJsonBody, verifyCronRequest } from '../_shared/security.ts';
 import { createServiceClient, logMonitoringEvent } from '../_shared/supabaseClient.ts';
+import { sendFcmWebPush } from '../_shared/fcm.ts';
 import {
   buildPostponementEventKey,
   classifyMissionStatus,
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
   let query = supabase
     .from('missions')
     .select(
-      'id, mission_name, mission_status, expected_launch_date, expected_launch_window, original_launch_date, original_launch_window, postponement_count, date_confidence, has_source_disagreement, cancellation_verified'
+      'id, slug, mission_name, mission_status, expected_launch_date, expected_launch_window, original_launch_date, original_launch_window, postponement_count, date_confidence, has_source_disagreement, cancellation_verified'
     )
     .in('mission_status', ['upcoming', 'postponed', 'delayed', 'unknown']);
 
@@ -156,7 +157,69 @@ Deno.serve(async (req) => {
         })
         .eq('id', mission.id);
 
-      if (!updErr) updatedCount++;
+      if (!updErr) {
+        updatedCount++;
+
+        // Send immediate FCM push when an OFFICIAL_CONFIRMED launch date is newly announced or revised
+        const becameConfirmed =
+          outcome.bestConfidence === 'OFFICIAL_CONFIRMED' &&
+          Boolean(outcome.bestDate) &&
+          (mission.date_confidence !== 'OFFICIAL_CONFIRMED' ||
+            mission.expected_launch_date !== outcome.bestDate);
+
+        if (becameConfirmed && outcome.bestDate) {
+          const { data: prefsList } = await supabase
+            .from('notification_preferences')
+            .select('user_id')
+            .eq('push_enabled', true);
+
+          for (const pref of prefsList ?? []) {
+            const uniqueEventId = `CONFIRMED_DATE:${mission.id}:${pref.user_id}:${outcome.bestDate}`;
+            const { error: histErr } = await supabase.from('notification_history').insert({
+              user_id: pref.user_id,
+              mission_id: mission.id,
+              notification_type: 'CONFIRMED_DATE',
+              sent_at: new Date().toISOString(),
+              delivery_status: 'PENDING',
+              unique_event_id: uniqueEventId,
+            });
+            if (histErr) continue; // Already notified for this confirmed date
+
+            const { data: devices } = await supabase
+              .from('push_subscriptions')
+              .select('id, device_token')
+              .eq('user_id', pref.user_id)
+              .eq('is_active', true);
+
+            let anySent = false;
+            for (const dev of devices ?? []) {
+              const sendRes = await sendFcmWebPush({
+                token: dev.device_token,
+                title: 'ISRO Launch Date CONFIRMED!',
+                body: `Official launch date announced for ${mission.mission_name}: ${outcome.bestDate}. Countdown is now live!`,
+                url: `/launches/${mission.slug}`,
+                missionId: mission.id,
+                missionSlug: mission.slug,
+                alertId: '',
+                tag: `confirmed-date-${mission.id}`,
+              });
+              if (sendRes.ok) {
+                anySent = true;
+              } else if (sendRes.invalidToken) {
+                await supabase
+                  .from('push_subscriptions')
+                  .update({ is_active: false, last_error: sendRes.error ?? 'Invalid token' })
+                  .eq('id', dev.id);
+              }
+            }
+
+            await supabase
+              .from('notification_history')
+              .update({ delivery_status: anySent ? 'SENT' : 'FAILED' })
+              .eq('unique_event_id', uniqueEventId);
+          }
+        }
+      }
     }
   }
 

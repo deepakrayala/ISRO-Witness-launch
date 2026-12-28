@@ -89,7 +89,19 @@ export function MissionDetailsPage() {
       ) : (
         <>
           {/* Hero summary */}
-          <GlassCard className="p-5 sm:p-7">
+          <GlassCard
+            className={`overflow-hidden p-5 sm:p-7 ${
+              mission.registrationStatus === 'open'
+                ? 'border-emerald-400/50 ring-1 ring-emerald-400/25'
+                : ''
+            }`}
+          >
+            {mission.registrationStatus === 'open' && (
+              <div className="-mx-5 -mt-5 mb-4 flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-4 py-2 text-center text-xs font-bold uppercase tracking-[0.16em] text-white sm:-mx-7 sm:-mt-7">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
+                Registration Open for This Launch
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               <MissionStatusBadge status={mission.status} />
               <ConfidenceBadge confidence={mission.dateConfidence} />

@@ -11,7 +11,20 @@ import {
 
 export function MissionCard({ mission }: { mission: LaunchMission }) {
   return (
-    <GlassCard hover className="flex h-full flex-col p-5">
+    <GlassCard
+      hover
+      className={`relative flex h-full flex-col overflow-hidden p-5 ${
+        mission.registrationStatus === 'open'
+          ? 'border-emerald-400/50 ring-1 ring-emerald-400/20'
+          : ''
+      }`}
+    >
+      {mission.registrationStatus === 'open' && (
+        <div className="-mx-5 -mt-5 mb-3.5 flex items-center justify-center gap-1.5 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+          Registration Open
+        </div>
+      )}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <MissionStatusBadge status={mission.status} />
         <RegistrationStatusBadge status={mission.registrationStatus} />
